@@ -2,6 +2,17 @@
 
 All notable changes to `@firetell/n8n-nodes-firetell` will be documented in this file.
 
+## [1.1.0] - 2026-12-06
+
+### Added
+- **Firetell Trigger**: two new call events (20 supported events in total):
+  - `Call Ringing` (`call.ringing`): fires each time a call starts ringing agents (team or single agent). The payload lists the agents being rung (`data.agents`), the target team / agent (`data.target`) and a per-call ring attempt counter (`data.sequence`).
+  - `Call Agent Answered` (`call.agent_answered`): fires when an agent picks up a ringing call, with the answering agent (`data.agent`), the ring attempt answered (`data.sequence`) and the ring duration (`data.ring_duration_secs`).
+- Match `call.ringing` and `call.agent_answered` on `data.call_id` + `data.sequence`: a ring attempt with no matching `call.agent_answered` was not picked up.
+
+### Notes
+- Existing workflows are unaffected. To receive the new events, select them in the trigger and re-activate (or re-save) the workflow so the Firetell webhook subscription is updated.
+
 ## [1.0.3] - 2026-11-19
 
 ### Changed

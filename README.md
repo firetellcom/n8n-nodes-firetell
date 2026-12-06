@@ -43,8 +43,8 @@ Starts an n8n workflow whenever selected Firetell events occur.
 
 - **Auto-Managed Webhooks:** Activating a workflow registers the n8n webhook URL in Firetell (`POST /api/v1/webhooks`) and stores the signing secret. Deactivating automatically removes it (`DELETE /api/v1/webhooks/{id}`).
 - **HMAC-SHA256 Verification:** Enabled by default (`Verify Webhook Signature = true`). Validates the `X-Webhook-Signature` header using constant-time `crypto.timingSafeEqual` against the raw request body and rejects unauthorized requests with HTTP `401`.
-- **Supported Events (18):**
-  - **Calls:** `call.created`, `call.answered`, `call.ended`, `call.recording.ready`, `call.transcription.completed`, `call.transcription.summary`
+- **Supported Events (20):**
+  - **Calls:** `call.created`, `call.ringing`, `call.answered`, `call.agent_answered`, `call.ended`, `call.recording.ready`, `call.transcription.completed`, `call.transcription.summary`
   - **Messages:** `message.received`, `message.sent`, `message.delivered`, `message.failed`, `message.undelivered`
   - **Contacts:** `contact.created`, `contact.updated`, `contact.deleted`
   - **Agents:** `agent.created`, `agent.updated`, `agent.deleted`
