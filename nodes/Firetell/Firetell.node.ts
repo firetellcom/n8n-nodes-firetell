@@ -139,6 +139,26 @@ export class Firetell implements INodeType {
         }));
       },
 
+      async getCallerIdNumbers(
+        this: ILoadOptionsFunctions,
+      ): Promise<INodePropertyOptions[]> {
+        const items = await firetellApiRequestAllItems.call(
+          this,
+          '/phone-numbers',
+          {},
+          false,
+          100,
+        );
+        return items
+          .filter((item) => item.enable_outbound !== false)
+          .map((item) => ({
+            name: item.title
+              ? `${item.title} (${item.number})`
+              : String(item.number),
+            value: String(item.number),
+          }));
+      },
+
       async getVoiceAgents(
         this: ILoadOptionsFunctions,
       ): Promise<INodePropertyOptions[]> {
@@ -235,13 +255,31 @@ export class Firetell implements INodeType {
         // ==================== CALL ====================
         if (resource === 'call') {
           if (operation === 'make') {
-            const toNumber = this.getNodeParameter('toNumber', i) as string;
-            const actionsRaw = this.getNodeParameter('actionsJson', i);
-            const actions = parseJsonParam(
-              actionsRaw,
-              'Actions (JSON)',
-              this.getNode(),
-            );
+            const fromNumber = String(
+              this.getNodeParameter('fromNumber', i) ?? '',
+            ).trim();
+            if (!fromNumber) {
+              throw new NodeOperationError(
+                this.getNode(),
+                'From Number (DID) is required to make an outbound call',
+                { itemIndex: i },
+              );
+            }
+            const toNumber = String(
+              this.getNodeParameter('toNumber', i) ?? '',
+            ).trim();
+            if (!toNumber) {
+              throw new NodeOperationError(
+                this.getNode(),
+                'To Number is empty for this item. Check that the expression resolves to a phone number.',
+                { itemIndex: i },
+              );
+            }
+            const callHandling = this.getNodeParameter(
+              'callHandling',
+              i,
+              'actions',
+            ) as string;
             const additional = this.getNodeParameter(
               'additionalFields',
               i,
@@ -249,24 +287,27 @@ export class Firetell implements INodeType {
             ) as IDataObject;
 
             const body: IDataObject = {
+              from: {
+                number: fromNumber,
+                ...(additional.fromName ? { name: additional.fromName } : {}),
+              },
               to: {
                 number: toNumber,
                 ...(additional.toName ? { name: additional.toName } : {}),
               },
-              actions,
             };
 
-            if (additional.fromNumber) {
-              body.from = {
-                number: additional.fromNumber,
-                ...(additional.fromName ? { name: additional.fromName } : {}),
-              };
+            if (callHandling === 'callFlow') {
+              body.call_flow_id = this.getNodeParameter('callFlowId', i) as string;
+            } else {
+              body.actions = parseJsonParam(
+                this.getNodeParameter('actionsJson', i),
+                'Actions (JSON)',
+                this.getNode(),
+              );
             }
             if (additional.max_duration !== undefined) {
               body.max_duration = additional.max_duration;
-            }
-            if (additional.call_flow_id) {
-              body.call_flow_id = additional.call_flow_id;
             }
 
             responseData = await firetellApiRequest.call(

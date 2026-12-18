@@ -2,6 +2,14 @@
 
 All notable changes to `@firetell/n8n-nodes-firetell` will be documented in this file.
 
+## [1.2.0] - 2026-12-08
+
+### Added
+- **Firetell Trigger**: new `Call Voicemail Received` event (`call.voicemail.received`, 21 supported events in total). Fires when a caller leaves a voicemail message, with the message URL (`data.url`, presigned, valid for 2 hours), duration and the caller (`data.from`).
+
+### Notes
+- Existing workflows are unaffected. To receive the new event, select it in the trigger and re-activate (or re-save) the workflow so the Firetell webhook subscription is updated.
+
 ## [1.1.0] - 2026-12-06
 
 ### Added
