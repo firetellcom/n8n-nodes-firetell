@@ -24,6 +24,7 @@ export const FIRETELL_WEBHOOK_EVENTS = [
   { name: 'Call Ringing', value: 'call.ringing' },
   { name: 'Call Transcription Completed', value: 'call.transcription.completed' },
   { name: 'Call Transcription Summary', value: 'call.transcription.summary' },
+  { name: 'Call Voicemail Received', value: 'call.voicemail.received' },
   { name: 'Contact Created', value: 'contact.created' },
   { name: 'Contact Deleted', value: 'contact.deleted' },
   { name: 'Contact Updated', value: 'contact.updated' },

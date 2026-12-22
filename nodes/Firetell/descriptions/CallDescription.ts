@@ -69,6 +69,17 @@ export const callFields: INodeProperties[] = [
 
   // Make Call fields
   {
+    displayName: 'From Number (DID) Name or ID',
+    name: 'fromNumber',
+    type: 'options',
+    typeOptions: { loadOptionsMethod: 'getCallerIdNumbers' },
+    required: true,
+    default: '',
+    displayOptions: { show: { resource: ['call'], operation: ['make'] } },
+    description:
+      'Caller ID (DID) used for the outbound call: an E.164 phone number owned by your workspace. Choose from the list, or specify a number using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+  },
+  {
     displayName: 'To Number',
     name: 'toNumber',
     type: 'string',
@@ -79,13 +90,56 @@ export const callFields: INodeProperties[] = [
     description: 'Destination phone number in E.164 format',
   },
   {
+    displayName: 'Call Handling',
+    name: 'callHandling',
+    type: 'options',
+    options: [
+      {
+        name: 'Actions',
+        value: 'actions',
+        description: 'Run a sequence of actions once the call is answered',
+      },
+      {
+        name: 'Call Flow',
+        value: 'callFlow',
+        description: 'Run a published outbound call flow once the call is answered',
+      },
+    ],
+    default: 'actions',
+    displayOptions: { show: { resource: ['call'], operation: ['make'] } },
+  },
+  {
+    displayName: 'Call Flow ID',
+    name: 'callFlowId',
+    type: 'string',
+    required: true,
+    default: '',
+    placeholder: 'cf_01h900000000000000000001',
+    displayOptions: {
+      show: { resource: ['call'], operation: ['make'], callHandling: ['callFlow'] },
+    },
+    description: 'ID of a published call flow with trigger type outbound',
+  },
+  {
     displayName: 'Actions (JSON)',
     name: 'actionsJson',
     type: 'json',
     required: true,
     default: '[\n  {\n    "action": "tts",\n    "params": {\n      "text": "Hello from Firetell!"\n    }\n  }\n]',
     displayOptions: {
-      show: { resource: ['call'], operation: ['make', 'sendActions'] },
+      show: { resource: ['call'], operation: ['sendActions'] },
+    },
+    description:
+      'JSON array of call actions (e.g. play, tts, ivr, connect_voice_agent, connect_agent, connect_team, connect_sip, to_operator, recording, hangup)',
+  },
+  {
+    displayName: 'Actions (JSON)',
+    name: 'actionsJson',
+    type: 'json',
+    required: true,
+    default: '[\n  {\n    "action": "tts",\n    "params": {\n      "text": "Hello from Firetell!"\n    }\n  }\n]',
+    displayOptions: {
+      show: { resource: ['call'], operation: ['make'], callHandling: ['actions'] },
     },
     description:
       'JSON array of call actions (e.g. play, tts, ivr, connect_voice_agent, connect_agent, connect_team, connect_sip, to_operator, recording, hangup)',
@@ -99,26 +153,11 @@ export const callFields: INodeProperties[] = [
     displayOptions: { show: { resource: ['call'], operation: ['make'] } },
     options: [
       {
-        displayName: 'Call Flow ID',
-        name: 'call_flow_id',
-        type: 'string',
-        default: '',
-        description: 'Optional call flow ID to attach to this outbound call',
-      },
-      {
         displayName: 'From Name',
         name: 'fromName',
         type: 'string',
         default: '',
-        description: 'Optional caller display name',
-      },
-      {
-        displayName: 'From Number',
-        name: 'fromNumber',
-        type: 'string',
-        default: '',
-        placeholder: '+18005550199',
-        description: 'Caller ID phone number owned by your workspace',
+        description: 'Optional caller display name (CNAM), up to 64 characters',
       },
       {
         displayName: 'Max Duration (Seconds)',
